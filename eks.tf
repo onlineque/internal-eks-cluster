@@ -467,7 +467,7 @@ module "eks_blueprints_kubernetes_addons" {
   }
 
   # Enable Velero
-  enable_velero           = true
+  enable_velero           = false
   velero = {
     s3_backup_location = module.s3_bucket_velero.s3_bucket_arn
 
