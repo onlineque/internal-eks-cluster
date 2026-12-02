@@ -168,11 +168,8 @@ module "admin_team" {
 
 module "eks_blueprints_addon" {
   source = "aws-ia/eks-blueprints-addon/aws"
-
-  # version 1.2.0 is the latest version with Helm provider v2
-  #version = "1.2.0"
-
-  version = "1.3.0"
+  # version = "~> 1.0" #ensure to update this to the latest/desired version
+  version = "1.2.0"
 
   # Disable helm release
   create_release = false
@@ -216,36 +213,16 @@ module "ebs_csi_driver_irsa" {
   tags = local.tags
 }
 
-module "efs_csi_driver_irsa" {
-  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts-eks"
-  version = "~> 5.20"
-
-  role_name_prefix = "${var.cluster_name}-efs-csi-driver-"
-
-  attach_efs_csi_policy = true
-
-  oidc_providers = {
-    main = {
-      provider_arn               = module.eks.oidc_provider_arn
-      namespace_service_accounts = ["kube-system:efs-csi-controller-sa"]
-    }
-  }
-
-  tags = local.tags
-}
-
-
 ################################################################################
 # Kubernetes Addons
 ################################################################################
 
 module "eks_blueprints_kubernetes_addons" {
+  # source = "github.com/aws-ia/terraform-aws-eks-blueprints//modules/kubernetes-addons?ref=v4.32.1"
   source = "aws-ia/eks-blueprints-addons/aws"
 
-  # 1.23.0 is the latest version with helm provider v2
-  #version = "1.23.0"
-
-  version = "1.24.3"
+  #version = "~> 1.0"
+  version = "1.23.0"
 
   cluster_name      = module.eks.cluster_name
   cluster_endpoint  = module.eks.cluster_endpoint
@@ -265,7 +242,6 @@ module "eks_blueprints_kubernetes_addons" {
     }
     aws-efs-csi-driver = {
       most_recent = true
-      service_account_role_arn = module.efs_csi_driver_irsa.iam_role_arn
     }
     vpc-cni = {
       most_recent = true
